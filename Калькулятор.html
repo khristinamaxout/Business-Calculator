@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WeeCard AI Profit Dashboard PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#07111f;
+    color:white;
+    padding:25px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:30px;
+}
+
+.header h1{
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+.header p{
+    color:#94a3b8;
+    line-height:1.6;
+}
+
+.header-period{
+    color:#94a3b8;
+    margin-bottom:20px;
+    font-size:15px;
+}
+
+.kpi-hint{
+    font-size:11px;
+    color:#64748b;
+    margin-bottom:8px;
+    line-height:1.3;
+}
+
+.kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.kpi-card{
+    background:#111827;
+    border-radius:22px;
+    padding:24px;
+    box-shadow:0 0 30px rgba(0,0,0,0.25);
+}
+
+.kpi-title{
+    color:#94a3b8;
+    margin-bottom:12px;
+    font-size:14px;
+}
+
+.kpi-value{
+    font-size:30px;
+    font-weight:bold;
+}
+
+.green{
+    color:#22c55e;
+}
+
+.red{
+    color:#ef4444;
+}
+
+.blue{
+    color:#3b82f6;
+}
+
+.orange{
+    color:#f59e0b;
+}
+
+.main-grid{
+    display:grid;
+    grid-template-columns:420px 1fr;
+    gap:24px;
+}
+
+.panel{
+    background:#111827;
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 0 40px rgba(0,0,0,0.25);
+}
+
+.section-title{
+    font-size:24px;
+    margin-bottom:22px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:14px;
+    background:#1e293b;
+    color:white;
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    box-shadow:0 0 0 2px #3b82f6;
+}
+
+.box{
+    background:#0f172a;
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:18px;
+}
+
+.box-title{
+    color:#60a5fa;
+    margin-bottom:15px;
+    font-size:18px;
+}
+
+.box-nested-title{
+    color:#93c5fd;
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:12px;
+    margin-top:10px;
+}
+
+.box-nested-title:first-of-type{
+    margin-top:0;
+}
+
+.buttons{
+    display:flex;
+    gap:12px;
+    margin-top:25px;
+}
+
+button{
+    flex:1;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.calculate-btn{
+    background:#2563eb;
+    color:white;
+}
+
+.calculate-btn:hover{
+    background:#1d4ed8;
+}
+
+.save-btn{
+    background:#0f766e;
+    color:white;
+}
+
+.reset-btn{
+    background:#374151;
+    color:white;
+}
+
+.chart-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+}
+
+.chart-card{
+    background:#0f172a;
+    border-radius:20px;
+    padding:20px;
+}
+
+.chart-title{
+    margin-bottom:18px;
+    font-size:18px;
+}
+
+.ai-box{
+    margin-top:22px;
+    background:linear-gradient(135deg,#1d4ed8,#312e81);
+    border-radius:20px;
+    padding:24px;
+}
+
+.ai-title{
+    font-size:22px;
+    margin-bottom:15px;
+}
+
+.ai-text{
+    line-height:1.8;
+    color:#dbeafe;
+}
+
+.funnel{
+    margin-top:25px;
+}
+
+.funnel-step{
+    margin-bottom:14px;
+    padding:18px;
+    border-radius:14px;
+    background:#0f172a;
+    text-align:center;
+    font-weight:bold;
+}
+
+.history{
+    margin-top:25px;
+    max-height:300px;
+    overflow:auto;
+}
+
+.history-item{
+    background:#0f172a;
+    padding:15px;
+    border-radius:14px;
+    margin-bottom:12px;
+}
+
+.footer{
+    margin-top:40px;
+    text-align:center;
+    color:#64748b;
+}
+
+@media(max-width:1100px){
+
+    .main-grid{
+        grid-template-columns:1fr;
+    }
+
+    .chart-grid{
+        grid-template-columns:1fr;
+    }
+
+    .header h1{
+        font-size:32px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>WeeCard AI Profit Dashboard PRO</h1>
+        <p>
+            Полная аналитика бизнеса, сценарные подсказки,
+            воронка продаж, KPI и финансовая система
+        </p>
+        <p class="header-period" id="periodSummary"></p>
+    </div>
+
+    <!-- KPI -->
+
+    <div class="kpi-grid">
+
+        <div class="kpi-card">
+            <div class="kpi-title">Чистая прибыль</div>
+            <div class="kpi-value green" id="kpiProfit">0 ₽</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Рентабельность расходов</div>
+            <div class="kpi-hint">прибыль ÷ сумма всех расходов</div>
+            <div class="kpi-value blue" id="kpiROI">0%</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Конверсия</div>
+            <div class="kpi-value orange" id="kpiConversion">0%</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">CAC (маркетинг)</div>
+            <div class="kpi-hint">реклама + встречи + другое ÷ сумма сделок (шт.)</div>
+            <div class="kpi-value red" id="kpiCAC">0 ₽</div>
+        </div>
+
+    </div>
+
+    <div class="main-grid">
+
+        <!-- LEFT -->
+
+        <div class="panel">
+
+            <div class="section-title">
+                Период
+            </div>
+
+            <div class="input-group">
+                <label>Дата начала</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div class="input-group">
+                <label>Дата окончания</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <div class="section-title">
+                Продажи
+            </div>
+
+            <div class="input-group">
+                <label>Количество продаж</label>
+                <input type="number" id="sales" value="10" min="0" step="any">
+            </div>
+
+            <div class="input-group">
+                <label>Цена продажи 1 WeeCard</label>
+                <input type="number" id="price" value="3500" min="0" step="any">
+            </div>
+
+            <div class="box">
+
+                <div class="box-title">
+                    Себестоимость
+                </div>
+
+                <div class="input-group">
+                    <label>WeeCard</label>
+                    <input type="number" id="weecard" value="500" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>NFC в комплекте WeeCard (₽)</label>
+                    <input type="number" id="nfc" value="80" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Конверт</label>
+                    <input type="number" id="envelope" value="30" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Изготовление NFC, комплект (₽)</label>
+                    <input type="number" id="manufacture" value="120" min="0" step="any">
+                </div>
+
+            </div>
+
+            <div class="box">
+
+                <div class="box-title">
+                    Другие продукты и услуги
+                </div>
+
+                <div class="box-nested-title">NFC-метки (отдельная продажа)</div>
+
+                <div class="input-group">
+                    <label>Количество (шт.)</label>
+                    <input type="number" id="nfcTagQty" value="0" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Цена за ед. (₽)</label>
+                    <input type="number" id="nfcTagPrice" value="0" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Себестоимость ед. (₽)</label>
+                    <input type="number" id="nfcTagCost" value="0" min="0" step="any">
+                </div>
+
+                <div class="box-nested-title">E-меню</div>
+
+                <div class="input-group">
+                    <label>Количество (шт.)</label>
+                    <input type="number" id="emenuQty" value="0" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Цена за ед. (₽)</label>
+                    <input type="number" id="emenuPrice" value="0" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Себестоимость ед. (₽)</label>
+                    <input type="number" id="emenuCost" value="0" min="0" step="any">
+                </div>
+
+                <div class="box-nested-title">Логотипы</div>
+
+                <div class="input-group">
+                    <label>Количество (шт.)</label>
+                    <input type="number" id="logoQty" value="0" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Цена за ед. (₽)</label>
+                    <input type="number" id="logoPrice" value="0" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Себестоимость ед. (₽)</label>
+                    <input type="number" id="logoCost" value="0" min="0" step="any">
+                </div>
+
+                <div class="box-nested-title">Сайты</div>
+
+                <div class="input-group">
+                    <label>Количество (шт.)</label>
+                    <input type="number" id="siteQty" value="0" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Цена за ед. (₽)</label>
+                    <input type="number" id="sitePrice" value="0" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Себестоимость ед. (₽)</label>
+                    <input type="number" id="siteCost" value="0" min="0" step="any">
+                </div>
+
+            </div>
+
+            <div class="box">
+
+                <div class="box-title">
+                    Продвижение
+                </div>
+
+                <div class="input-group">
+                    <label>Реклама (₽)</label>
+                    <input type="number" id="ads" value="5000" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Бизнес встречи (₽)</label>
+                    <input type="number" id="meetings" value="3000" min="0" step="any">
+                </div>
+
+                <div class="input-group">
+                    <label>Другое (₽)</label>
+                    <input type="number" id="other" value="2000" min="0" step="any">
+                </div>
+
+            </div>
+
+            <div class="box">
+
+                <div class="box-title">
+                    Воронка
+                </div>
+
+                <div class="input-group">
+                    <label>Контакты</label>
+                    <input type="number" id="contacts" value="40" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Ответили</label>
+                    <input type="number" id="responded" value="20" min="0" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>Встречи (шт.)</label>
+                    <input type="number" id="meetCount" value="12" min="0" step="1">
+                </div>
+
+            </div>
+
+            <div class="buttons">
+
+                <button class="calculate-btn" onclick="calculate()">
+                    Рассчитать
+                </button>
+
+                <button class="save-btn" onclick="saveResult()">
+                    Сохранить
+                </button>
+
+                <button class="reset-btn" onclick="location.reload()">
+                    Сброс
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <div>
+
+            <div class="chart-grid">
+
+                <div class="chart-card">
+                    <div class="chart-title">
+                        Доходы / Расходы
+                    </div>
+                    <canvas id="financeChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-title">
+                        Структура расходов
+                    </div>
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="ai-box">
+
+                <div class="ai-title">
+                    Анализ и сценарные подсказки
+                </div>
+
+                <div class="ai-text" id="aiText">
+                    Нажмите «Рассчитать»
+                </div>
+
+            </div>
+
+            <div class="panel funnel">
+
+                <div class="section-title">
+                    Воронка продаж
+                </div>
+
+                <div class="funnel-step" id="f1">
+                    Контакты: 0
+                </div>
+
+                <div class="funnel-step" id="f2">
+                    Ответили: 0
+                </div>
+
+                <div class="funnel-step" id="f3">
+                    Встречи (шт.): 0
+                </div>
+
+                <div class="funnel-step" id="f4">
+                    Сделок всего: 0
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="section-title">
+                    История расчетов
+                </div>
+
+                <div class="history" id="history"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        WeeCard AI Dashboard PRO • HTML Edition
+    </div>
+
+</div>
+
+<script>
+
+let financeChart;
+let expenseChart;
+
+const HISTORY_STORAGE_KEY = 'weecard-history-v2';
+
+function money(num){
+    if(!Number.isFinite(num)){
+        return '—';
+    }
+    return new Intl.NumberFormat('ru-RU').format(num) + ' ₽';
+}
+
+function parseNonNegative(id){
+    const v = parseFloat(document.getElementById(id).value);
+    if(!Number.isFinite(v) || v < 0){
+        return null;
+    }
+    return v;
+}
+
+function parseNonNegativeInt(id){
+    const v = parseInt(document.getElementById(id).value, 10);
+    if(!Number.isFinite(v) || v < 0){
+        return null;
+    }
+    return v;
+}
+
+function validatePeriod(){
+    const startVal = document.getElementById('startDate').value;
+    const endVal = document.getElementById('endDate').value;
+    if(!startVal || !endVal){
+        return {
+            ok:false,
+            msg:'Укажите дату начала и окончания периода.'
+        };
+    }
+    const start = new Date(startVal + 'T00:00:00');
+    const end = new Date(endVal + 'T00:00:00');
+    if(start > end){
+        return {
+            ok:false,
+            msg:'Дата начала не может быть позже даты окончания.'
+        };
+    }
+    const days =
+        Math.max(
+            0,
+            Math.round((end - start) / 86400000) + 1
+        );
+    return {
+        ok:true,
+        start,
+        end,
+        days
+    };
+}
+
+function formatPeriodLine(p){
+    const opts = {
+        day:'2-digit',
+        month:'2-digit',
+        year:'numeric'
+    };
+    const a = p.start.toLocaleDateString('ru-RU', opts);
+    const b = p.end.toLocaleDateString('ru-RU', opts);
+    return 'Период расчёта: ' + a + ' — ' + b + ' (' + p.days + ' ' + pluralDays(p.days) + ')';
+}
+
+function pluralDays(n){
+    const m10 = n % 10;
+    const m100 = n % 100;
+    if(m100 >= 11 && m100 <= 14){
+        return 'дней';
+    }
+    if(m10 === 1){
+        return 'день';
+    }
+    if(m10 >= 2 && m10 <= 4){
+        return 'дня';
+    }
+    return 'дней';
+}
+
+function initDefaultDates(){
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 30);
+    const endEl = document.getElementById('endDate');
+    const startEl = document.getElementById('startDate');
+    if(endEl && !endEl.value){
+        endEl.valueAsDate = end;
+    }
+    if(startEl && !startEl.value){
+        startEl.valueAsDate = start;
+    }
+}
+
+function updatePeriodSummaryOnly(){
+    const p = validatePeriod();
+    const el = document.getElementById('periodSummary');
+    if(!el){
+        return;
+    }
+    if(p.ok){
+        el.textContent = formatPeriodLine(p);
+    }else{
+        el.textContent = '';
+    }
+}
+
+function calculate(){
+
+    const period = validatePeriod();
+    if(!period.ok){
+        document.getElementById('aiText').innerText = period.msg;
+        document.getElementById('periodSummary').textContent = '';
+        return;
+    }
+
+    document.getElementById('periodSummary').textContent =
+        formatPeriodLine(period);
+
+    const sales = parseNonNegative('sales');
+    const price = parseNonNegative('price');
+    const weecard = parseNonNegative('weecard');
+    const nfc = parseNonNegative('nfc');
+    const envelope = parseNonNegative('envelope');
+    const manufacture = parseNonNegative('manufacture');
+    const ads = parseNonNegative('ads');
+    const meetingsCost = parseNonNegative('meetings');
+    const other = parseNonNegative('other');
+    const contacts = parseNonNegativeInt('contacts');
+    const responded = parseNonNegativeInt('responded');
+    const meetCount = parseNonNegativeInt('meetCount');
+
+    const nfcTagQty = parseNonNegativeInt('nfcTagQty');
+    const nfcTagPrice = parseNonNegative('nfcTagPrice');
+    const nfcTagCost = parseNonNegative('nfcTagCost');
+    const emenuQty = parseNonNegativeInt('emenuQty');
+    const emenuPrice = parseNonNegative('emenuPrice');
+    const emenuCost = parseNonNegative('emenuCost');
+    const logoQty = parseNonNegativeInt('logoQty');
+    const logoPrice = parseNonNegative('logoPrice');
+    const logoCost = parseNonNegative('logoCost');
+    const siteQty = parseNonNegativeInt('siteQty');
+    const sitePrice = parseNonNegative('sitePrice');
+    const siteCost = parseNonNegative('siteCost');
+
+    const nums = [
+        sales,
+        price,
+        weecard,
+        nfc,
+        envelope,
+        manufacture,
+        ads,
+        meetingsCost,
+        other,
+        contacts,
+        responded,
+        meetCount,
+        nfcTagQty,
+        nfcTagPrice,
+        nfcTagCost,
+        emenuQty,
+        emenuPrice,
+        emenuCost,
+        logoQty,
+        logoPrice,
+        logoCost,
+        siteQty,
+        sitePrice,
+        siteCost
+    ];
+
+    if(nums.some(function(x){ return x === null; })){
+        document.getElementById('aiText').innerText =
+            'Проверьте числовые поля: допустимы только неотрицательные числа.';
+        return;
+    }
+
+    const incomeWeecard = sales * price;
+
+    const incomeNfcTags =
+        nfcTagQty * nfcTagPrice;
+
+    const incomeEmenu =
+        emenuQty * emenuPrice;
+
+    const incomeLogo =
+        logoQty * logoPrice;
+
+    const incomeSite =
+        siteQty * sitePrice;
+
+    const income =
+        incomeWeecard +
+        incomeNfcTags +
+        incomeEmenu +
+        incomeLogo +
+        incomeSite;
+
+    const cardCost =
+        weecard +
+        nfc +
+        envelope +
+        manufacture;
+
+    const prodWeecard =
+        cardCost * sales;
+
+    const prodNfcTags =
+        nfcTagQty * nfcTagCost;
+
+    const prodEmenu =
+        emenuQty * emenuCost;
+
+    const prodLogo =
+        logoQty * logoCost;
+
+    const prodSite =
+        siteQty * siteCost;
+
+    const production =
+        prodWeecard +
+        prodNfcTags +
+        prodEmenu +
+        prodLogo +
+        prodSite;
+
+    const marketingSpend =
+        ads +
+        meetingsCost +
+        other;
+
+    const expenses =
+        production +
+        marketingSpend;
+
+    const profit =
+        income - expenses;
+
+    const roi =
+        expenses > 0
+            ? ((profit / expenses) * 100)
+            : 0;
+
+    const totalUnits =
+        sales +
+        nfcTagQty +
+        emenuQty +
+        logoQty +
+        siteQty;
+
+    const conversion =
+        contacts > 0
+            ? ((totalUnits / contacts) * 100)
+            : 0;
+
+    const cac =
+        totalUnits > 0
+            ? (marketingSpend / totalUnits)
+            : 0;
+
+    document.getElementById('kpiProfit')
+        .innerText = money(profit);
+
+    document.getElementById('kpiROI')
+        .innerText = roi.toFixed(1) + '%';
+
+    document.getElementById('kpiConversion')
+        .innerText = conversion.toFixed(1) + '%';
+
+    document.getElementById('kpiCAC')
+        .innerText = money(cac);
+
+    document.getElementById('f1')
+        .innerText = 'Контакты: ' + contacts;
+
+    document.getElementById('f2')
+        .innerText = 'Ответили: ' + responded;
+
+    document.getElementById('f3')
+        .innerText = 'Встречи (шт.): ' + meetCount;
+
+    document.getElementById('f4')
+        .innerText =
+            'Сделок всего: ' +
+            totalUnits +
+            ' • WC:' +
+            sales +
+            ' NFC:' +
+            nfcTagQty +
+            ' Меню:' +
+            emenuQty +
+            ' Лого:' +
+            logoQty +
+            ' Сайт:' +
+            siteQty;
+
+    let ai = '';
+
+    const roughProfitOk = profit > 50000;
+    if(roughProfitOk){
+        ai += 'По выручке и расходам прибыль выглядит устойчивой (условный порог 50 000 ₽). ';
+    }else{
+        ai += 'Прибыль ниже условного ориентира 50 000 ₽ — имеет смысл пересмотреть расходы и воронку. ';
+    }
+
+    if(income > 0){
+        const shareOther =
+            ((income - incomeWeecard) / income) *
+            100;
+        ai +=
+            'Доля выручки вне WeeCard: ' +
+            shareOther.toFixed(1) +
+            '%. ';
+    }
+
+    if(conversion < 10){
+        ai += 'Конверсия «контакт → сделка» низкая относительно типичных ориентиров. ';
+    }else{
+        ai += 'Конверсия от контактов к сделкам на приемлемом уровне. ';
+    }
+
+    if(cac > 1000){
+        ai += 'CAC по маркетингу на одну сделку выше ориентира ~1 000 ₽ — стоит проверить эффективность каналов. ';
+    }else{
+        ai += 'CAC по маркетингу на сделку в зоне типичного ориентира (~1 000 ₽), это упрощённая оценка. ';
+    }
+
+    if(marketingSpend > income * 0.4){
+        ai += 'Совокупные расходы на продвижение превышают 40% от выручки — проверьте бюджет. ';
+    }
+
+    const futureProfit =
+        Math.round(profit * 1.4);
+
+    ai += '\n\nСценарная оценка (не прогноз): если прибыль увеличится на 40% от текущего расчёта по выбранному периоду, получится ' +
+        money(futureProfit) + '. Это не модель воронки и не учитывает сезонность.';
+
+    document.getElementById('aiText')
+        .innerText = ai;
+
+    renderFinanceChart(
+        income,
+        expenses,
+        profit
+    );
+
+    renderExpenseChart({
+        prodWeecard:prodWeecard,
+        prodNfcTags:prodNfcTags,
+        prodEmenu:prodEmenu,
+        prodLogo:prodLogo,
+        prodSite:prodSite,
+        ads:ads,
+        meetings:meetingsCost,
+        other:other,
+        expensesTotal:expenses
+    });
+}
+
+function renderFinanceChart(
+    income,
+    expenses,
+    profit
+){
+
+    const ctx =
+        document.getElementById('financeChart');
+
+    if(financeChart){
+        financeChart.destroy();
+    }
+
+    financeChart =
+        new Chart(ctx, {
+
+        type:'bar',
+
+        data:{
+            labels:[
+                'Доход',
+                'Расход',
+                'Прибыль'
+            ],
+
+            datasets:[{
+                data:[
+                    income,
+                    expenses,
+                    profit
+                ]
+            }]
+        },
+
+        options:{
+            responsive:true,
+            plugins:{
+                legend:{
+                    display:false
+                }
+            }
+        }
+    });
+}
+
+function renderExpenseChart(parts){
+
+    const ctx =
+        document.getElementById('expenseChart');
+
+    if(expenseChart){
+        expenseChart.destroy();
+    }
+
+    const segments = [
+        {
+            label:'Производство WeeCard',
+            value:parts.prodWeecard
+        },
+        {
+            label:'COGS NFC-метки',
+            value:parts.prodNfcTags
+        },
+        {
+            label:'COGS E-меню',
+            value:parts.prodEmenu
+        },
+        {
+            label:'COGS логотипы',
+            value:parts.prodLogo
+        },
+        {
+            label:'COGS сайты',
+            value:parts.prodSite
+        },
+        {
+            label:'Реклама',
+            value:parts.ads
+        },
+        {
+            label:'Встречи',
+            value:parts.meetings
+        },
+        {
+            label:'Другое',
+            value:parts.other
+        }
+    ];
+
+    const labels = [];
+    const data = [];
+
+    for(let i = 0; i < segments.length; i++){
+        if(segments[i].value > 0){
+            labels.push(segments[i].label);
+            data.push(segments[i].value);
+        }
+    }
+
+    let chartLabels = labels;
+    let chartData = data;
+
+    if(chartLabels.length === 0){
+        if(parts.expensesTotal > 0){
+            chartLabels = ['Все расходы'];
+            chartData = [parts.expensesTotal];
+        }else{
+            chartLabels = ['Нет расходов'];
+            chartData = [1];
+        }
+    }
+
+    expenseChart =
+        new Chart(ctx, {
+
+        type:'doughnut',
+
+        data:{
+            labels:chartLabels,
+
+            datasets:[{
+                data:chartData
+            }]
+        },
+
+        options:{
+            responsive:true
+        }
+    });
+}
+
+function readHistoryList(){
+    try{
+        const raw =
+            localStorage.getItem(HISTORY_STORAGE_KEY);
+        if(!raw){
+            return [];
+        }
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list : [];
+    }catch(e){
+        return [];
+    }
+}
+
+function writeHistoryList(list){
+    localStorage.setItem(
+        HISTORY_STORAGE_KEY,
+        JSON.stringify(list)
+    );
+}
+
+function renderHistoryList(list){
+    const historyEl =
+        document.getElementById('history');
+    historyEl.textContent = '';
+    for(let i = 0; i < list.length; i++){
+        const row = list[i];
+        if(!row || typeof row.at !== 'string'){
+            continue;
+        }
+        const div =
+            document.createElement('div');
+        div.className = 'history-item';
+        const strong =
+            document.createElement('strong');
+        strong.textContent =
+            new Date(row.at).toLocaleString('ru-RU');
+        div.appendChild(strong);
+        div.appendChild(
+            document.createElement('br')
+        );
+        div.appendChild(
+            document.createElement('br')
+        );
+        div.appendChild(
+            document.createTextNode('Прибыль: ')
+        );
+        div.appendChild(
+            document.createTextNode(String(row.profit))
+        );
+        div.appendChild(
+            document.createElement('br')
+        );
+        div.appendChild(
+            document.createTextNode('Рентабельность: ')
+        );
+        div.appendChild(
+            document.createTextNode(String(row.roi))
+        );
+        historyEl.appendChild(div);
+    }
+}
+
+function saveResult(){
+
+    const profit =
+        document.getElementById('kpiProfit').innerText;
+
+    const roi =
+        document.getElementById('kpiROI').innerText;
+
+    const list = readHistoryList();
+
+    list.unshift({
+        at:new Date().toISOString(),
+        profit:profit,
+        roi:roi
+    });
+
+    writeHistoryList(list);
+    renderHistoryList(list);
+}
+
+function loadHistory(){
+
+    const list = readHistoryList();
+
+    renderHistoryList(list);
+}
+
+initDefaultDates();
+loadHistory();
+updatePeriodSummaryOnly();
+
+(function(){
+    const ids = ['startDate', 'endDate'];
+    for(let i = 0; i < ids.length; i++){
+        const el =
+            document.getElementById(ids[i]);
+        if(el){
+            el.addEventListener(
+                'input',
+                updatePeriodSummaryOnly
+            );
+            el.addEventListener(
+                'change',
+                updatePeriodSummaryOnly
+            );
+        }
+    }
+})();
+
+</script>
+
+</body>
+</html>
